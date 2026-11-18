@@ -759,6 +759,9 @@ do
   vim.pack.add { gh 'j-hui/fidget.nvim' }
   require('fidget').setup {}
 
+  -- Only log errors, as svlangserver could flood the log with WARN
+  vim.lsp.log.set_level(vim.log.levels.ERROR)
+
   --  This function gets run when an LSP attaches to a particular buffer.
   --    That is to say, every time a new file is opened that is associated with
   --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
@@ -857,11 +860,17 @@ do
       settings = {
         systemverilog = {
           includeIndexing = {
-            '*.{v,vh,sv,svh}',
-            '**/*.{v,vh,sv,svh}',
+            '**/*.{v,vh,sv,svh}'
           },
-          -- Tell svlangserver to use Verible for code formatting under the hood
-          formatCommand = 'verible-verilog-format',
+          excludeIndexing = {
+            '**/ip/**',             -- Vivado IP output (encrypted DDR4 etc.)
+            '**/.Xil/**',
+            '**/*.gen/**',
+            '**/*.srcs/**/ip/**',
+            '**/*.ip_user_files/**',
+            '**/*.cache/**',
+            '**/_xilinx/**',
+          },
         },
       },
     },
@@ -965,8 +974,8 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
-      verilog = { 'verible' },
-      systemverilog = { 'verible' },
+      -- verilog = { 'verible' },
+      -- systemverilog = { 'verible' },
       -- Use the "_" filetype to run formatters on filetypes that don't
       -- have other formatters configured.
       ["_"] = { "trim_whitespace" },
