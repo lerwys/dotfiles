@@ -547,6 +547,9 @@ do
 
   require('mini.misc').setup()
 
+  -- Align text by delimiter: select lines, press ga then the delimiter
+  require('mini.align').setup()
+
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
 end
